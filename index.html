@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Development Archive</title>
+<meta name="theme-color" content="#1f2f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#192038;--mute:#5b6683;--line:#d3d9e6;--brand:#1f2f5c;--onb:#fff;--acc:#b8432f;--ok:#1f7a4d;--warn:#a86a00;--soft:#e9eefb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e121c;--card:#171e30;--ink:#e6eaf5;--mute:#98a3c2;--line:#2a3350;--brand:#8aa2e8;--onb:#0e121c;--acc:#f08a74;--ok:#5fd29a;--warn:#f0b24a;--soft:#212b47}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:var(--ink)}
+header{background:var(--brand);color:var(--onb);padding:12px 16px}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;font-size:12px;opacity:.85}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tab{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--brand);color:var(--onb);border-color:var(--brand);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end}
+.grid label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+input,select{width:100%;margin-top:3px;padding:8px 9px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.btn{padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.pri{background:var(--brand);color:var(--onb);border-color:var(--brand);font-weight:600}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tw{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:var(--soft);z-index:1}
+td.w{white-space:normal;min-width:180px}
+tr.r{cursor:pointer}
+tr.r:hover td{background:var(--soft)}
+.mc{color:var(--mute);font-size:12px;margin:6px 0}
+.hint{color:var(--warn);font-size:13px;min-height:18px}
+.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:10px}
+.kv div{background:var(--soft);border-radius:6px;padding:6px 8px}
+.kv span{display:block;font-size:11px;color:var(--mute)}
+.cl{margin:4px 0;padding-left:18px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;max-width:700px;width:100%;max-height:92vh;overflow:auto}
+.rec{margin-top:12px;border-top:2px solid var(--brand);padding-top:8px}
+.rec h4{margin:0 0 6px;font-size:12px;color:var(--brand);text-transform:uppercase;letter-spacing:.4px}
+.dr{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:4px 10px;font-size:13px}
+.dr b{color:var(--brand);font-weight:600}
+.dr div{white-space:pre-wrap;word-break:break-word}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Development Archive</h1>
+  <p id="sub">Loading archive…</p>
+</header>
+
+<main>
+<nav class="tabs" role="group" aria-label="Sections">
+  <button class="tab" data-t="s" aria-pressed="true">Search</button>
+  <button class="tab" data-t="u" aria-pressed="false">Daily upload</button>
+  <button class="tab" data-t="a" aria-pressed="false">Archive</button>
+</nav>
+
+<!-- SEARCH -->
+<section id="vs">
+  <div class="card grid">
+    <label>Dev No<input id="fd" placeholder="e.g. 117 or TPL-1" autocomplete="off"></label>
+    <label>GSM from<input id="g1" type="number" inputmode="decimal"></label>
+    <label>GSM to<input id="g2" type="number" inputmode="decimal"></label>
+    <label>Fabric type<input id="ff" list="ftypes" placeholder="e.g. Single Jersey" autocomplete="off"><datalist id="ftypes"></datalist></label>
+    <label>Fibre<select id="fi"><option value="">Any</option><option>Polyester</option><option>Nylon</option><option>Viscose</option><option>Tencel</option><option>Modal</option><option>Cotton</option><option>Spandex</option></select></label>
+    <label>Status<select id="fs"><option value="">Any</option><option>close</option><option>running</option><option>hold</option></select></label>
+    <div><button class="btn" id="rs">Reset</button></div>
+  </div>
+  <p class="mc" id="cnt"></p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Dev No</th><th>Month</th><th>Status</th><th>Fabrication</th><th>GSM</th><th>Yarn count</th><th>Gauge</th><th>Composition</th><th>Updated</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <p class="mc">Tap a row to see every field stored for that development. Newest uploads are listed first.</p>
+</section>
+
+<!-- UPLOAD -->
+<section id="vu" hidden>
+  <div class="card">
+    <h2>Add today's developments</h2>
+    <p class="mc">Choose the day's Excel file (.xlsx, .xls or .csv) in the same layout as the master file. Every column in the file is kept. A new Dev No is added. An existing Dev No is updated only where the file has a value, so a partial file never erases stored data.</p>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv">
+    <div class="row"><button class="btn pri" id="read" disabled>Read file</button></div>
+    <div class="hint" id="uerr" role="alert"></div>
+  </div>
+
+  <div class="card" id="prev" hidden>
+    <h2>Preview before adding</h2>
+    <div class="kv" id="pk"></div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Dev No</th><th>Result</th><th>Fabrication</th><th>GSM</th><th>Changed fields</th></tr></thead>
+        <tbody id="ptb"></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="add">Add to archive</button>
+      <button class="btn" id="cancel">Cancel</button>
+    </div>
+    <div class="hint" id="aerr" role="alert"></div>
+  </div>
+
+  <div class="card">
+    <h2>Upload history</h2>
+    <ul class="cl" id="hist"></ul>
+  </div>
+</section>
+
+<!-- ARCHIVE -->
+<section id="va" hidden>
+  <div class="card">
+    <h2>Archive status</h2>
+    <div class="kv" id="ak"></div>
+  </div>
+  <div class="card">
+    <h2>Backup and transfer</h2>
+    <p class="mc">Uploads are stored in this browser on this phone. The original master data is always loaded from the app itself. Export a backup regularly, and use it to move uploads to another phone or computer.</p>
+    <div class="row">
+      <button class="btn" id="expj">Export backup (JSON)</button>
+      <button class="btn" id="expc">Export full spreadsheet (CSV)</button>
+    </div>
+    <div class="row">
+      <label class="btn" style="display:inline-block">Import backup<input type="file" id="impf" accept=".json" hidden></label>
+    </div>
+    <div class="hint" id="aerr2" role="alert"></div>
+  </div>
+  <div class="card">
+    <h2>Reset uploads</h2>
+    <p class="mc">Removes all uploads on this phone and returns to the original master data. Export a backup first.</p>
+    <button class="btn" id="reset">Remove uploads</button>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="dv" hidden>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+      <h3 id="dh" style="margin:0;font-size:16px"></h3>
+      <button class="btn sm" id="dx">Close</button>
+    </div>
+    <div id="db"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var KEY = "devArchive.overlay.v2";
+var FIB = ["Polyester","Nylon","Viscose","Tencel","Modal","Cotton","Spandex"];
+
+var HEADERS = [];      // column names in master order
+var BASE = {};         // dev -> [row objects] from data.json (master)
+var OVER = {};         // dev -> {rows:[...], upd, src} (uploads on this phone)
+var LOG = [];          // upload history
+var SUMS = [];         // summary per dev for the search table
+var pending = null;    // parsed upload waiting for confirmation
+
+function $(i){ return document.getElementById(i); }
+function txt(v){ return v == null ? "" : String(v); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : null; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function norm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]/g,""); }
+function clean(v){
+  if (v == null) return null;
+  if (v instanceof Date) return v.toISOString().slice(0,10);
+  if (typeof v === "number" && isFinite(v) && Math.floor(v) === v) v = String(v);
+  var s = String(v).replace(/\s+/g," ").trim();
+  return s === "" ? null : s;
+}
+
+/* ---- storage ---- */
+function loadOverlay(){
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.over) { OVER = s.over; LOG = s.log || []; }
+  } catch(e) {}
+}
+function saveOverlay(){
+  try { localStorage.setItem(KEY, JSON.stringify({ over: OVER, log: LOG })); return true; }
+  catch(e) { return false; }
+}
+
+/* ---- data access ---- */
+function effRows(k){ return (OVER[k] && OVER[k].rows) || BASE[k] || null; }
+function allKeys(){
+  var k = Object.keys(BASE);
+  Object.keys(OVER).forEach(function(x){ if (!BASE[x]) k.push(x); });
+  return k;
+}
+function pick(rows, name){
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i][name];
+    if (v != null && v !== "") return v;
+  }
+  return null;
+}
+function summarize(k){
+  var rows = effRows(k), ct = {};
+  FIB.forEach(function(f){
+    var v = num(pick(rows, f));
+    if (v != null && v > 0) ct[f] = Math.round((v <= 1 ? v * 100 : v) * 10) / 10;
+  });
+  return {
+    d: k,
+    m: pick(rows, "Month"),
+    s: pick(rows, "Status (closed/ running)"),
+    f: pick(rows, "Fabrication"),
+    gsm: num(pick(rows, "GSM")),
+    yc: pick(rows, "Yarn count"),
+    g: pick(rows, "Gauge"),
+    col: pick(rows, "Color"),
+    ct: ct,
+    n: rows.length,
+    upd: OVER[k] ? OVER[k].upd : null
+  };
+}
+function compText(r){
+  var c = r.ct || {};
+  return Object.keys(c).map(function(k){ return c[k] + "% " + k; }).join(" + ");
+}
+function fromPairs(pairs){
+  var o = {};
+  pairs.forEach(function(p){ o[HEADERS[p[0]]] = p[1]; });
+  return o;
+}
+
+/* ---- header and datalist ---- */
+function refreshHeader(){
+  var keys = allKeys();
+  $("sub").textContent = keys.length + " developments (" + (SUMS.length ? countRows() : 0) + " rows). Search by Dev No, GSM and fabric type.";
+  var counts = {}, label = {};
+  SUMS.forEach(function(r){
+    var f = txt(r.f).replace(/\s+/g," ").trim(); if (!f) return;
+    var k = f.toLowerCase(); counts[k] = (counts[k] || 0) + 1; if (!label[k]) label[k] = f;
+  });
+  var list = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; }).slice(0,400);
+  $("ftypes").innerHTML = "";
+  list.forEach(function(k){ var o = document.createElement("option"); o.value = label[k]; $("ftypes").appendChild(o); });
+}
+function countRows(){ return SUMS.reduce(function(a,r){ return a + r.n; }, 0); }
+
+/* ---- search ---- */
+function search(){
+  var d = $("fd").value.trim().toLowerCase(), f = $("ff").value.trim().toLowerCase(),
+      fi = $("fi").value, fs = $("fs").value.toLowerCase(),
+      g1 = num($("g1").value), g2 = num($("g2").value);
+  var out = SUMS.filter(function(r){
+    if (d && txt(r.d).toLowerCase().indexOf(d) < 0) return false;
+    if (f && txt(r.f).toLowerCase().indexOf(f) < 0) return false;
+    if (fi && !((r.ct || {})[fi] > 0)) return false;
+    if (fs && txt(r.s).trim().toLowerCase() !== fs) return false;
+    if (g1 != null || g2 != null) {
+      if (r.gsm == null) return false;
+      if (g1 != null && r.gsm < g1) return false;
+      if (g2 != null && r.gsm > g2) return false;
+    }
+    return true;
+  });
+  out.sort(function(a,b){ return txt(b.upd) < txt(a.upd) ? -1 : txt(b.upd) > txt(a.upd) ? 1 : 0; });
+  var tb = $("tb"); tb.innerHTML = "";
+  out.slice(0,300).forEach(function(r){
+    var tr = document.createElement("tr"); tr.className = "r"; tr.tabIndex = 0;
+    [r.d, r.m, r.s, r.f, r.gsm, r.yc, r.g, compText(r), r.upd].forEach(function(v, i){
+      var td = document.createElement("td"); if (i === 3 || i === 7) td.className = "w";
+      td.textContent = txt(v); tr.appendChild(td);
+    });
+    tr.onclick = function(){ detail(r.d); };
+    tr.onkeydown = function(e){ if (e.key === "Enter") detail(r.d); };
+    tb.appendChild(tr);
+  });
+  $("cnt").textContent = out.length + " of " + SUMS.length + " developments" + (out.length > 300 ? " (showing first 300, narrow the search)" : "");
+}
+["fd","g1","g2","ff","fi","fs"].forEach(function(i){ $(i).oninput = search; $(i).onchange = search; });
+$("rs").onclick = function(){ ["fd","g1","g2","ff","fi","fs"].forEach(function(i){ $(i).value = ""; }); search(); };
+
+/* ---- full detail: every stored field, every row ---- */
+function detail(k){
+  var rows = effRows(k) || [];
+  $("dh").textContent = k + " · " + txt(pick(rows, "Fabrication"));
+  var b = $("db"); b.innerHTML = "";
+  var meta = OVER[k];
+  if (meta) {
+    var p = document.createElement("p"); p.className = "mc";
+    p.textContent = "Updated " + meta.upd + " from " + meta.src;
+    b.appendChild(p);
+  }
+  rows.forEach(function(row, i){
+    var sec = document.createElement("div"); sec.className = "rec";
+    var h = document.createElement("h4");
+    h.textContent = rows.length > 1 ? "Record " + (i + 1) + " of " + rows.length : "Record";
+    sec.appendChild(h);
+    var g = document.createElement("div"); g.className = "dr";
+    Object.keys(row).forEach(function(f){
+      var v = row[f]; if (v == null || v === "") return;
+      var a = document.createElement("b"); a.textContent = f;
+      var c = document.createElement("div"); c.textContent = txt(v);
+      g.appendChild(a); g.appendChild(c);
+    });
+    sec.appendChild(g); b.appendChild(sec);
+  });
+  $("dv").hidden = false;
+}
+$("dx").onclick = function(){ $("dv").hidden = true; };
+$("dv").onclick = function(e){ if (e.target === $("dv")) $("dv").hidden = true; };
+
+/* ---- reading an uploaded file ---- */
+function parseWb(wb, name){
+  var best = null;
+  wb.SheetNames.forEach(function(sn){
+    if (best) return;
+    var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: null, raw: true });
+    for (var i = 0; i < Math.min(rows.length, 10); i++) {
+      if (rows[i].some(function(c){ return norm(c) === "devno"; })) { best = { rows: rows, h: i, sn: sn }; break; }
+    }
+  });
+  if (!best) throw new Error("no Dev NO column");
+
+  var names = {}, devIdx = -1;
+  best.rows[best.h].forEach(function(h, idx){
+    var c = clean(h); if (!c) return;
+    if (norm(c) === "devno" && devIdx < 0) devIdx = idx;
+    names[idx] = c;
+  });
+  if (devIdx < 0) throw new Error("no Dev NO column");
+
+  var devs = {}, order = [], rowCount = 0, blankRows = 0;
+  for (var i = best.h + 1; i < best.rows.length; i++) {
+    var row = best.rows[i];
+    var key = clean(row[devIdx]);
+    if (!key) {
+      if (row.some(function(c){ return clean(c) != null; })) blankRows++;
+      continue;
+    }
+    var o = {};
+    Object.keys(names).forEach(function(idx){
+      var v = clean(row[idx]); if (v != null) o[names[idx]] = v;
+    });
+    if (!devs[key]) { devs[key] = []; order.push(key); }
+    devs[key].push(o); rowCount++;
+  }
+  return { name: name, sheet: best.sn, devs: devs, order: order, rowCount: rowCount, blankRows: blankRows };
+}
+
+function mergeRows(oldRows, newRows){
+  var out = oldRows ? oldRows.map(function(o){ return Object.assign({}, o); }) : [];
+  var changed = [];
+  newRows.forEach(function(nr, i){
+    if (i < out.length) {
+      Object.keys(nr).forEach(function(f){
+        if (JSON.stringify(out[i][f]) !== JSON.stringify(nr[f])) {
+          changed.push(f); out[i][f] = nr[f];
+        }
+      });
+    } else {
+      out.push(nr); changed.push("new row");
+    }
+  });
+  var uniq = changed.filter(function(x, j){ return changed.indexOf(x) === j; });
+  return { rows: out, changed: uniq };
+}
+
+function buildPlan(p){
+  var plan = [], c = { New: 0, Updated: 0, Unchanged: 0 };
+  p.order.forEach(function(k){
+    var old = effRows(k), nr = p.devs[k];
+    if (!old) {
+      plan.push({ k: k, res: "New", rows: nr, changed: [] }); c.New++;
+    } else {
+      var m = mergeRows(old, nr);
+      var res = m.changed.length ? "Updated" : "Unchanged";
+      c[res]++;
+      if (res === "Updated") plan.push({ k: k, res: res, rows: m.rows, changed: m.changed });
+    }
+  });
+  return { plan: plan, counts: c };
+}
+
+function showPreview(){
+  var built = buildPlan(pending);
+  pending.plan = built.plan;
+  var tb = $("ptb"); tb.innerHTML = "";
+  var shown = 0, byKey = {};
+  built.plan.forEach(function(x){ byKey[x.k] = x; });
+  pending.order.forEach(function(k){
+    if (shown >= 300) return;
+    var p = byKey[k];
+    var res = p ? p.res : "Unchanged";
+    var rows = p ? p.rows : pending.devs[k];
+    var f = pick(rows, "Fabrication"), g = pick(rows, "GSM");
+    var ch = p ? p.changed.join(", ") : "";
+    var tr = document.createElement("tr");
+    [k, res, f, g, ch].forEach(function(v, i){
+      var td = document.createElement("td"); if (i === 2 || i === 4) td.className = "w";
+      td.textContent = txt(v); tr.appendChild(td);
+    });
+    tb.appendChild(tr); shown++;
+  });
+  var kv = $("pk"); kv.innerHTML = "";
+  [["Developments in file", pending.order.length],
+   ["New", built.counts.New],
+   ["Updated", built.counts.Updated],
+   ["Unchanged", built.counts.Unchanged],
+   ["Rows read", pending.rowCount],
+   ["Rows without Dev No", pending.blankRows]].forEach(function(p){
+    var d = document.createElement("div"), s = document.createElement("span");
+    s.textContent = p[0]; d.appendChild(s); d.appendChild(document.createTextNode(String(p[1]))); kv.appendChild(d);
+  });
+  $("prev").hidden = false;
+  $("add").disabled = built.plan.length === 0;
+}
+
+$("file").onchange = function(){ $("read").disabled = !this.files.length; $("uerr").textContent = ""; };
+$("read").onclick = function(){
+  var file = $("file").files[0]; if (!file) return;
+  $("uerr").textContent = ""; $("aerr").textContent = "";
+  if (typeof XLSX === "undefined") { $("uerr").textContent = "The spreadsheet reader did not load. Check the internet connection and try again."; return; }
+  var rd = new FileReader();
+  rd.onload = function(e){
+    try {
+      var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: true });
+      pending = parseWb(wb, file.name);
+      if (!pending.order.length) { $("uerr").textContent = "No rows with a Dev No were found in this file."; $("prev").hidden = true; return; }
+      showPreview();
+    } catch (x) {
+      $("uerr").textContent = "This file could not be read. Use an Excel or CSV file with a Dev NO. column.";
+      $("prev").hidden = true;
+    }
+  };
+  rd.onerror = function(){ $("uerr").textContent = "The file could not be opened. Try again."; };
+  rd.readAsArrayBuffer(file);
+};
+
+$("add").onclick = function(){
+  if (!pending || !pending.plan) return;
+  var stamp = today(), n = 0, u = 0;
+  pending.plan.forEach(function(p){
+    OVER[p.k] = { rows: p.rows, upd: stamp, src: pending.name };
+    if (p.res === "New") n++; else u++;
+  });
+  LOG.unshift({ date: stamp, file: pending.name, sheet: pending.sheet, added: n, updated: u, rows: pending.rowCount, when: new Date().toLocaleString() });
+  LOG = LOG.slice(0, 60);
+  if (!saveOverlay()) { $("aerr").textContent = "The phone's storage is full. Export a backup, then remove older uploads."; return; }
+  $("aerr").innerHTML = "";
+  var ok = document.createElement("span"); ok.className = "ok";
+  ok.textContent = "Added " + n + " new and updated " + u + " existing developments.";
+  $("aerr").appendChild(ok);
+  pending = null; $("prev").hidden = true; $("file").value = ""; $("read").disabled = true;
+  refreshAll();
+};
+$("cancel").onclick = function(){ pending = null; $("prev").hidden = true; $("aerr").textContent = ""; };
+
+/* ---- archive tab ---- */
+function renderArchive(){
+  var k = $("ak"); k.innerHTML = "";
+  var last = SUMS.reduce(function(m, r){ return txt(r.upd) > m ? txt(r.upd) : m; }, "");
+  [["Developments", SUMS.length],
+   ["Rows (records)", countRows()],
+   ["With GSM", SUMS.filter(function(r){ return r.gsm != null; }).length],
+   ["Changed by uploads", Object.keys(OVER).length],
+   ["Last upload", last || "None yet"]].forEach(function(p){
+    var d = document.createElement("div"), s = document.createElement("span");
+    s.textContent = p[0]; d.appendChild(s); d.appendChild(document.createTextNode(String(p[1]))); k.appendChild(d);
+  });
+  var h = $("hist"); h.innerHTML = "";
+  if (!LOG.length) { var li = document.createElement("li"); li.className = "mc"; li.textContent = "No uploads yet on this phone."; h.appendChild(li); }
+  LOG.forEach(function(l){
+    var li = document.createElement("li");
+    li.textContent = l.when + " · " + l.file + " · new " + l.added + ", updated " + l.updated + " (" + l.rows + " rows)";
+    h.appendChild(li);
+  });
+}
+
+function download(name, text, type){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function csvCell(v){ var s = txt(v).replace(/"/g,'""'); return /[",\n\r]/.test(s) ? '"' + s + '"' : s; }
+
+$("expj").onclick = function(){
+  download("development-archive-uploads-" + today() + ".json", JSON.stringify({ over: OVER, log: LOG }), "application/json");
+};
+$("expc").onclick = function(){
+  var cols = HEADERS.slice();
+  var seen = {}; cols.forEach(function(c){ seen[c] = true; });
+  allKeys().forEach(function(k){
+    (effRows(k) || []).forEach(function(row){
+      Object.keys(row).forEach(function(c){ if (!seen[c]) { seen[c] = true; cols.push(c); } });
+    });
+  });
+  var lines = [cols.map(csvCell).join(",")];
+  allKeys().forEach(function(k){
+    (effRows(k) || []).forEach(function(row){
+      lines.push(cols.map(function(c){ return csvCell(row[c]); }).join(","));
+    });
+  });
+  download("development-archive-" + today() + ".csv", "\uFEFF" + lines.join("\n"), "text/csv");
+};
+$("impf").onchange = function(){
+  var file = this.files[0]; if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function(e){
+    try {
+      var s = JSON.parse(e.target.result);
+      if (!s || !s.over) throw 0;
+      var n = 0;
+      Object.keys(s.over).forEach(function(k){
+        var cur = OVER[k];
+        if (!cur || JSON.stringify(cur.rows) !== JSON.stringify(s.over[k].rows)) { OVER[k] = s.over[k]; n++; }
+      });
+      LOG.unshift({ date: today(), file: file.name + " (backup)", added: n, updated: 0, rows: n, when: new Date().toLocaleString() });
+      saveOverlay(); refreshAll();
+      $("aerr2").textContent = "Imported " + n + " developments from the backup.";
+    } catch (x) { $("aerr2").textContent = "This backup file could not be read."; }
+  };
+  rd.readAsText(file);
+  this.value = "";
+};
+$("reset").onclick = function(){
+  if (!confirm("Remove all uploads on this phone? Export a backup first if you need them.")) return;
+  OVER = {}; LOG = []; saveOverlay(); refreshAll();
+};
+
+/* ---- tabs ---- */
+document.querySelectorAll(".tab").forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    ["s","u","a"].forEach(function(k){ $("v" + k).hidden = (k !== b.getAttribute("data-t")); });
+  };
+});
+
+function refreshAll(){
+  SUMS = allKeys().map(summarize);
+  refreshHeader(); search(); renderArchive();
+}
+
+/* ---- start: load master data, then overlay ---- */
+loadOverlay();
+fetch("data.json").then(function(r){
+  if (!r.ok) throw new Error("data");
+  return r.json();
+}).then(function(data){
+  HEADERS = data.headers;
+  Object.keys(data.devs).forEach(function(k){
+    BASE[k] = data.devs[k].map(function(pairs){ return fromPairs(pairs); });
+  });
+  refreshAll();
+}).catch(function(){
+  $("sub").textContent = "The master data could not be loaded. Check the internet connection and reload.";
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
